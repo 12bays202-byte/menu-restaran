@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Меню - Кафе "Вкусный уголок"</title>
+    
+    <!-- Firebase - ПРАВИЛЬНЫЙ ПОРЯДОК -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Georgia', serif;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .sync-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .sync-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .category {
+            margin-bottom: 60px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .category-title {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        .menu-card {
+            background: #2a2a2a;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .menu-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        .menu-card.unavailable {
+            opacity: 0.6;
+        }
+        
+        .menu-card.unavailable::after {
+            content: 'Нет в наличии';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ff4757;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 10;
+        }
+        
+        .menu-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .menu-image-placeholder {
+            width: 100%;
+            height: 250px;
+            background: #3a3a3a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: #666;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .menu-content {
+            padding: 25px;
+        }
+        
+        .menu-name {
+            font-size: 1.8em;
+            color: #fff;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .menu-description {
+            color: #aaa;
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        .menu-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .tag {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .tag-spicy { background: #ff6b6b; color: white; }
+        .tag-vegetarian { background: #51cf66; color: white; }
+        .tag-popular { background: #ffd43b; color: #333; }
+        .tag-new { background: #cc5de8; color: white; }
+        .tag-gluten-free { background: #339af0; color: white; }
+        .tag-recommended { background: #20c997; color: white; }
+        .tag-seasonal { background: #f76707; color: white; }
+        
+        .menu-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #444;
+        }
+        
+        .menu-price {
+            font-size: 2em;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .menu-weight {
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        .order-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .order-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.5);
+        }
+        
+        .order-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .footer {
+            background: #2a2a2a;
+            padding: 30px;
+            text-align: center;
+            margin-top: 40px;
+            color: #888;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 100px 20px;
+            font-size: 24px;
+            color: #667eea;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 5px solid #444;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .category-title {
+                font-size: 1.8em;
+            }
+            
+            .sync-badge {
+                position: static;
+                margin-top: 15px;
+                display: inline-flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🍽️ Кафе "Вкусный уголок"</h1>
+        <p>Наше меню - выбирайте с удовольствием!</p>
+        <div class="sync-badge">
+            <div class="sync-dot"></div>
+            <span>Меню обновляется в реальном времени</span>
+        </div>
+    </div>
+    
+    <div class="container" id="menuContainer">
+        <div class="loading">
+            <div class="loading-spinner"></div>
+            <div>Загрузка меню...</div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>🍽️ Кафе "Вкусный уголок" • Время работы: 9:00 - 23:00 • Тел: +7 (999) 123-45-67</p>
+        <p style="margin-top: 10px;">Приятного аппетита!</p>
+    </div>
+
+<script>
+// Firebase конфигурация
+const firebaseConfig = {
+  apiKey: "AIzaSyCSccC9eNGbH7HemFZufq8Gk_4tbubA5xk",
+  authDomain: "flutter-ai-playground-61328.firebaseapp.com",
+  projectId: "flutter-ai-playground-61328",
+  storageBucket: "flutter-ai-playground-61328.firebasestorage.app",
+  messagingSenderId: "118637911686",
+  appId: "1:118637911686:web:7d4c35627ffe86abf63b07"
+};
+
+// Глобальные переменные
+let db;
+let menuData = [];
+let categories = [];
+let unsubscribeFunctions = [];
+
+const COLLECTIONS = {
+    DISHES: 'menu_dishes',
+    CATEGORIES: 'menu_categories'
+};
+
+const TAG_LABELS = {
+    'spicy': '🔥 Острое',
+    'vegetarian': '🌿 Вегетарианское',
+    'popular': '⭐ Популярное',
+    'new': '🆕 Новинка',
+    'gluten-free': '🌾 Без глютена',
+    'recommended': '👨‍🍳 Рекомендует шеф',
+    'seasonal': '🍂 Сезонное'
+};
+
+// Инициализация
+async function initFirebase() {
+    try {
+        console.log("🚀 Инициализация Firebase...");
+        
+        // Проверяем, что Firebase загружен
+        if (typeof firebase === 'undefined') {
+            throw new Error('Firebase SDK не загружен');
+        }
+        
+        // Инициализируем Firebase
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        
+        console.log("✅ Firebase инициализирован");
+        
+        // Загружаем данные
+        await loadData();
+        
+        // Запускаем синхронизацию
+        startRealtimeSync();
+        
+    } catch (error) {
+        console.error("❌ Ошибка инициализации Firebase:", error);
+        showError("Не удалось подключиться к базе данных. Пожалуйста, обновите страницу.");
+    }
+}
+
+// Загрузка данных
+async function loadData() {
+    try {
+        console.log("📥 Загрузка данных...");
+        
+        // Загружаем категории
+        const categoriesSnapshot = await db.collection(COLLECTIONS.CATEGORIES)
+            .orderBy('order', 'asc')
+            .get();
+        
+        categories = [];
+        categoriesSnapshot.forEach(doc => {
+            categories.push({ id: doc.id, ...doc.data() });
+        });
+        
+        console.log(`✅ Загружено ${categories.length} категорий`);
+        
+        // Загружаем блюда
+        const dishesSnapshot = await db.collection(COLLECTIONS.DISHES)
+            .orderBy('createdAt', 'desc')
+            .get();
+        
+        menuData = [];
+        dishesSnapshot.forEach(doc => {
+            menuData.push({ id: doc.id, ...doc.data() });
+        });
+        
+        console.log(`✅ Загружено ${menuData.length} блюд`);
+        
+        // Отображаем меню
+        renderMenu();
+        
+    } catch (error) {
+        console.error("❌ Ошибка загрузки данных:", error);
+        showError("Ошибка загрузки меню. Попробуйте обновить страницу.");
+    }
+}
+
+// Синхронизация в реальном времени
+function startRealtimeSync() {
+    console.log("🔄 Запуск синхронизации в реальном времени");
+    
+    // Отписываемся от старых слушателей
+    unsubscribeFunctions.forEach(unsubscribe => {
+        if (unsubscribe) unsubscribe();
+    });
+    unsubscribeFunctions = [];
+    
+    // Слушатель категорий
+    const unsubscribeCategories = db.collection(COLLECTIONS.CATEGORIES)
+        .orderBy('order', 'asc')
+        .onSnapshot((snapshot) => {
+            categories = [];
+            snapshot.forEach(doc => {
+                categories.push({ id: doc.id, ...doc.data() });
+            });
+            
+            renderMenu();
+        });
+    
+    unsubscribeFunctions.push(unsubscribeCategories);
+    
+    // Слушатель блюд
+    const unsubscribeDishes = db.collection(COLLECTIONS.DISHES)
+        .orderBy('createdAt', 'desc')
+        .onSnapshot((snapshot) => {
+            menuData = [];
+            snapshot.forEach(doc => {
+                menuData.push({ id: doc.id, ...doc.data() });
+            });
+            
+            renderMenu();
+            
+            // Уведомление о новых блюдах
+            snapshot.docChanges().forEach(change => {
+                if (change.type === 'added') {
+                    const dish = change.doc.data();
+                    showNotification(`🆕 Новое блюдо: ${dish.name}`);
+                }
+            });
+        });
+    
+    unsubscribeFunctions.push(unsubscribeDishes);
+    
+    console.log("✅ Синхронизация активна");
+}
+
+// Отрисовка меню
+function renderMenu() {
+    const container = document.getElementById('menuContainer');
+    
+    if (!container) return;
+    
+    if (menuData.length === 0 && categories.length === 0) {
+        container.innerHTML = `
+            <div class="loading">
+                <div style="font-size: 60px; margin-bottom: 20px;">🍽️</div>
+                <div>Меню пока пусто</div>
+                <div style="font-size: 16px; color: #888; margin-top: 10px;">
+                    Администратор скоро добавит блюда
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    
+    // Группируем блюда по категориям
+    categories.forEach(category => {
+        const categoryDishes = menuData.filter(dish => dish.categoryId === category.id);
+        
+        if (categoryDishes.length === 0) return;
+        
+        html += `
+            <div class="category">
+                <h2 class="category-title">${category.icon || '📁'} ${category.name}</h2>
+                <div class="menu-grid">
+        `;
+        
+        categoryDishes.forEach(dish => {
+            html += renderDishCard(dish);
+        });
+        
+        html += `</div></div>`;
+    });
+    
+    // Блюда без категории
+    const uncategorizedDishes = menuData.filter(dish => 
+        !dish.categoryId || !categories.find(c => c.id === dish.categoryId)
+    );
+    
+    if (uncategorizedDishes.length > 0) {
+        html += `
+            <div class="category">
+                <h2 class="category-title">📋 Другие блюда</h2>
+                <div class="menu-grid">
+        `;
+        
+        uncategorizedDishes.forEach(dish => {
+            html += renderDishCard(dish);
+        });
+        
+        html += `</div></div>`;
+    }
+    
+    container.innerHTML = html;
+}
+
+// Отрисовка карточки блюда
+function renderDishCard(dish) {
+    const isAvailable = dish.inStock !== false;
+    const cardClass = isAvailable ? '' : 'unavailable';
+    
+    return `
+        <div class="menu-card ${cardClass}">
+            ${dish.imageUrl 
+                ? `<img src="${dish.imageUrl}" alt="${dish.name}" class="menu-image">`
+                : `<div class="menu-image-placeholder">🍽️</div>`
+            }
+            <div class="menu-content">
+                <h3 class="menu-name">${dish.name}</h3>
+                
+                ${dish.description 
+                    ? `<p class="menu-description">${dish.description}</p>`
+                    : ''
+                }
+                
+                ${dish.tags && dish.tags.length > 0 
+                    ? `<div class="menu-tags">${renderTags(dish.tags)}</div>`
+                    : ''
+                }
+                
+                <div class="menu-footer">
+                    <div>
+                        <div class="menu-price">${dish.price} сом</div>
+                        ${dish.weight 
+                            ? `<div class="menu-weight">${dish.weight}</div>`
+                            : ''
+                        }
+                    </div>
+                    <button class="order-btn" 
+                            onclick="orderDish('${dish.id}')"
+                            ${!isAvailable ? 'disabled' : ''}>
+                        ${isAvailable ? 'Есть в наличи' : 'Недоступно'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// Отрисовка тегов
+function renderTags(tags) {
+    return tags.map(tag => {
+        const label = TAG_LABELS[tag] || tag;
+        return `<span class="tag tag-${tag}">${label}</span>`;
+    }).join('');
+}
+
+// Заказ блюда
+function orderDish(dishId) {
+    const dish = menuData.find(d => d.id === dishId);
+    if (!dish) return;
+    
+    alert(`✅ ${dish.name} добавлен в заказ!\n\nЦена: ${dish.price} сом\n\nПозовите официанта для оформления заказа.`);
+}
+
+// Показать ошибку
+function showError(message) {
+    const container = document.getElementById('menuContainer');
+    if (!container) return;
+    
+    container.innerHTML = `
+        <div class="loading">
+            <div style="font-size: 60px; margin-bottom: 20px; color: #ff4757;">⚠️</div>
+            <div style="color: #ff4757;">${message}</div>
+            <button onclick="location.reload()" style="
+                margin-top: 20px;
+                padding: 12px 30px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border: none;
+                border-radius: 25px;
+                font-size: 16px;
+                cursor: pointer;
+            ">
+                Обновить страницу
+            </button>
+        </div>
+    `;
+}
+
+// Показать уведомление
+function showNotification(message) {
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        z-index: 1000;
+        animation: slideIn 0.3s ease;
+    `;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+// Запуск при загрузке страницы
+document.addEventListener('DOMContentLoaded', initFirebase);
+
+console.log("✅ Скрипт меню загружен");
+</script>
+</body>
+</html>
