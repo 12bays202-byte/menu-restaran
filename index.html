@@ -548,11 +548,6 @@ function renderDishCard(dish) {
                             : ''
                         }
                     </div>
-                    <button class="order-btn" 
-                            onclick="orderDish('${dish.id}')"
-                            ${!isAvailable ? 'disabled' : ''}>
-                        ${isAvailable ? 'Есть в наличи' : 'Недоступно'}
-                    </button>
                 </div>
             </div>
         </div>
