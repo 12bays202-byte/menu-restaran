@@ -1,11 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Меню - Кафе "Вкусный уголок"</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Меню - Вкусный уголок</title>
     
-    <!-- Firebase - ПРАВИЛЬНЫЙ ПОРЯДОК -->
+    <!-- PWA Манифест -->
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%9C%D0%B5%D0%BD%D1%8E%22%2C%22short_name%22%3A%22%D0%9C%D0%B5%D0%BD%D1%8E%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%231a1a1a%22%2C%22theme_color%22%3A%22%23667eea%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20192%20192'%3E%3Crect%20width='192'%20height='192'%20fill='%23667eea'/%3E%3Ctext%20x='96'%20y='140'%20font-size='140'%20text-anchor='middle'%20fill='white'%20font-family='Arial'%3E🍽️%3C/text%3E%3C/svg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image/svg+xml%22%7D%5D%7D">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     
@@ -14,50 +20,47 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
         
         body {
-            font-family: 'Georgia', serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: #1a1a1a;
             color: #fff;
         }
         
+        /* Шапка */
         .header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 40px 20px;
+            padding: 14px 10px 10px;
             text-align: center;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-            position: relative;
+            padding-top: max(14px, env(safe-area-inset-top));
         }
         
         .header h1 {
-            font-size: 3em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 1.4rem;
+            line-height: 1.2;
         }
         
         .header p {
-            font-size: 1.2em;
+            font-size: 0.8rem;
             opacity: 0.9;
         }
         
         .sync-badge {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(255,255,255,0.2);
-            padding: 10px 20px;
-            border-radius: 50px;
-            font-size: 14px;
-            display: flex;
+            background: rgba(255,255,255,0.15);
+            padding: 3px 8px;
+            border-radius: 16px;
+            font-size: 9px;
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
-            backdrop-filter: blur(10px);
+            gap: 4px;
+            margin-top: 4px;
         }
         
         .sync-dot {
-            width: 10px;
-            height: 10px;
+            width: 5px;
+            height: 5px;
             border-radius: 50%;
             background: #4CAF50;
             animation: pulse 1.5s infinite;
@@ -68,50 +71,84 @@
             50% { transform: scale(1.2); opacity: 0.7; }
         }
         
+        /* Категории */
+        .category-filter {
+            background: #2a2a2a;
+            padding: 8px 6px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .category-buttons {
+            display: flex;
+            overflow-x: auto;
+            gap: 6px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            white-space: nowrap;
+        }
+        
+        .category-buttons::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .category-btn {
+            background: #3a3a3a;
+            color: #fff;
+            border: 1px solid #4a4a4a;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            min-height: 34px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        
+        .category-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #fff;
+        }
+        
         .container {
-            max-width: 1400px;
+            padding: 10px 6px;
+            max-width: 600px;
             margin: 0 auto;
-            padding: 40px 20px;
         }
         
         .category {
-            margin-bottom: 60px;
-            animation: fadeIn 0.5s ease;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+            margin-bottom: 16px;
         }
         
         .category-title {
-            font-size: 2.5em;
+            font-size: 1.3rem;
             color: #667eea;
-            margin-bottom: 30px;
-            text-align: center;
-            border-bottom: 3px solid #667eea;
-            padding-bottom: 15px;
+            margin-bottom: 10px;
+            padding-left: 6px;
+            border-left: 4px solid #667eea;
+            padding-left: 8px;
         }
         
+        /* СЕТКА: 3 КОЛОНКИ НА ТЕЛЕФОНЕ */
         .menu-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 30px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
         }
         
         .menu-card {
             background: #2a2a2a;
-            border-radius: 20px;
+            border-radius: 8px;
             overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            transition: all 0.4s ease;
-            cursor: pointer;
             position: relative;
-        }
-        
-        .menu-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+            border: 1px solid #3a3a3a;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
         }
         
         .menu-card.unavailable {
@@ -119,510 +156,368 @@
         }
         
         .menu-card.unavailable::after {
-            content: 'Нет в наличии';
+            content: 'Нет';
             position: absolute;
-            top: 20px;
-            right: 20px;
+            top: 3px;
+            right: 3px;
             background: #ff4757;
             color: white;
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-size: 14px;
+            padding: 1px 4px;
+            border-radius: 6px;
+            font-size: 6px;
             font-weight: bold;
             z-index: 10;
         }
         
         .menu-image {
             width: 100%;
-            height: 250px;
+            height: 70px;
             object-fit: cover;
-            border-bottom: 3px solid #667eea;
+            border-bottom: 1px solid #667eea;
         }
         
         .menu-image-placeholder {
             width: 100%;
-            height: 250px;
+            height: 70px;
             background: #3a3a3a;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 60px;
+            font-size: 24px;
             color: #666;
-            border-bottom: 3px solid #667eea;
+            border-bottom: 1px solid #667eea;
         }
         
         .menu-content {
-            padding: 25px;
+            padding: 6px 4px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
         }
         
         .menu-name {
-            font-size: 1.8em;
-            color: #fff;
-            margin-bottom: 10px;
-            font-weight: bold;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+            line-height: 1.2;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 2rem;
         }
         
         .menu-description {
-            color: #aaa;
-            font-size: 1em;
-            line-height: 1.6;
-            margin-bottom: 15px;
-            font-family: 'Segoe UI', sans-serif;
+            display: none;
         }
         
         .menu-tags {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 15px;
+            gap: 2px;
+            margin-bottom: 4px;
+            min-height: 14px;
         }
         
         .tag {
-            padding: 5px 12px;
-            border-radius: 15px;
-            font-size: 13px;
+            padding: 1px 4px;
+            border-radius: 6px;
+            font-size: 5px;
             font-weight: 600;
+            text-transform: uppercase;
         }
         
-        .tag-spicy { background: #ff6b6b; color: white; }
-        .tag-vegetarian { background: #51cf66; color: white; }
-        .tag-popular { background: #ffd43b; color: #333; }
-        .tag-new { background: #cc5de8; color: white; }
-        .tag-gluten-free { background: #339af0; color: white; }
-        .tag-recommended { background: #20c997; color: white; }
-        .tag-seasonal { background: #f76707; color: white; }
+        .tag-spicy { background: #ff4757; color: white; }
+        .tag-vegetarian { background: #2ecc71; color: white; }
+        .tag-popular { background: #f1c40f; color: #1a1a1a; }
+        .tag-new { background: #9b59b6; color: white; }
         
         .menu-footer {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 20px;
-            padding-top: 15px;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-top: auto;
+            padding-top: 4px;
             border-top: 1px solid #444;
         }
         
         .menu-price {
-            font-size: 2em;
+            font-size: 0.85rem;
             color: #4CAF50;
             font-weight: bold;
+            width: 100%;
+        }
+        
+        .menu-price small {
+            font-size: 0.6rem;
+            color: #888;
         }
         
         .menu-weight {
             color: #888;
-            font-size: 0.9em;
+            font-size: 0.55rem;
+            margin-bottom: 4px;
         }
         
         .order-btn {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            padding: 12px 30px;
-            border-radius: 25px;
-            font-size: 1.1em;
-            cursor: pointer;
-            transition: all 0.3s;
+            padding: 4px 0;
+            border-radius: 10px;
+            font-size: 0.65rem;
             font-weight: bold;
+            cursor: pointer;
+            min-height: 24px;
+            width: 100%;
+            margin-top: 4px;
         }
         
-        .order-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.5);
+        .order-btn:active {
+            transform: scale(0.95);
         }
         
         .order-btn:disabled {
             opacity: 0.5;
-            cursor: not-allowed;
+            pointer-events: none;
         }
         
         .footer {
             background: #2a2a2a;
-            padding: 30px;
+            padding: 12px 10px;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
             text-align: center;
-            margin-top: 40px;
+            margin-top: 12px;
+            font-size: 0.7rem;
             color: #888;
         }
         
         .loading {
             text-align: center;
-            padding: 100px 20px;
-            font-size: 24px;
-            color: #667eea;
+            padding: 30px 10px;
+            grid-column: span 3;
         }
         
         .loading-spinner {
-            display: inline-block;
-            width: 50px;
-            height: 50px;
-            border: 5px solid #444;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #444;
             border-top-color: #667eea;
             border-radius: 50%;
             animation: spin 1s linear infinite;
-            margin-bottom: 20px;
+            margin: 0 auto 8px;
         }
         
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
         
-        @media (max-width: 768px) {
-            .menu-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .header h1 {
-                font-size: 2em;
-            }
-            
-            .category-title {
-                font-size: 1.8em;
-            }
-            
-            .sync-badge {
-                position: static;
-                margin-top: 15px;
-                display: inline-flex;
-            }
+        .back-btn {
+            background: #3a3a3a;
+            border: 1px solid #4a4a4a;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            min-height: 32px;
+        }
+        
+        /* Для очень маленьких экранов */
+        @media (max-width: 320px) {
+            .menu-name { font-size: 0.7rem; }
+            .menu-price { font-size: 0.75rem; }
+            .order-btn { font-size: 0.6rem; padding: 3px 0; }
+            .menu-image, .menu-image-placeholder { height: 60px; }
         }
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>🍽️ Кафе "Вкусный уголок"</h1>
-        <p>Наше меню - выбирайте с удовольствием!</p>
+        <h1>🍽️ Вкусный уголок</h1>
+        <p>Меню</p>
         <div class="sync-badge">
             <div class="sync-dot"></div>
-            <span>Меню обновляется в реальном времени</span>
+            <span>онлайн</span>
         </div>
+    </div>
+    
+    <div class="category-filter" id="categoryFilter" style="display: none;">
+        <div class="category-buttons" id="categoryButtons"></div>
     </div>
     
     <div class="container" id="menuContainer">
         <div class="loading">
             <div class="loading-spinner"></div>
-            <div>Загрузка меню...</div>
+            <div>Загрузка...</div>
         </div>
     </div>
     
     <div class="footer">
-        <p>🍽️ Кафе "Вкусный уголок" • Время работы: 9:00 - 23:00 • Тел: +7 (999) 123-45-67</p>
-        <p style="margin-top: 10px;">Приятного аппетита!</p>
+        <p>🍽️ 9:00 - 23:00 | 📞 +7 (999) 123-45-67</p>
     </div>
 
 <script>
-// Firebase конфигурация
 const firebaseConfig = {
-  apiKey: "AIzaSyCSccC9eNGbH7HemFZufq8Gk_4tbubA5xk",
-  authDomain: "flutter-ai-playground-61328.firebaseapp.com",
-  projectId: "flutter-ai-playground-61328",
-  storageBucket: "flutter-ai-playground-61328.firebasestorage.app",
-  messagingSenderId: "118637911686",
-  appId: "1:118637911686:web:7d4c35627ffe86abf63b07"
+    apiKey: "AIzaSyCSccC9eNGbH7HemFZufq8Gk_4tbubA5xk",
+    authDomain: "flutter-ai-playground-61328.firebaseapp.com",
+    projectId: "flutter-ai-playground-61328",
+    storageBucket: "flutter-ai-playground-61328.firebasestorage.app",
+    messagingSenderId: "118637911686",
+    appId: "1:118637911686:web:7d4c35627ffe86abf63b07"
 };
 
-// Глобальные переменные
-let db;
-let menuData = [];
-let categories = [];
-let unsubscribeFunctions = [];
+let db, menuData = [], categories = [], unsubscribe = [], currentCategory = null;
 
-const COLLECTIONS = {
-    DISHES: 'menu_dishes',
-    CATEGORIES: 'menu_categories'
+const COLLECTIONS = { DISHES: 'menu_dishes', CATEGORIES: 'menu_categories' };
+const TAGS = {
+    'spicy': '🔥', 'vegetarian': '🌿', 'popular': '⭐',
+    'new': '🆕', 'gluten-free': '🌾', 'recommended': '👨‍🍳'
 };
 
-const TAG_LABELS = {
-    'spicy': '🔥 Острое',
-    'vegetarian': '🌿 Вегетарианское',
-    'popular': '⭐ Популярное',
-    'new': '🆕 Новинка',
-    'gluten-free': '🌾 Без глютена',
-    'recommended': '👨‍🍳 Рекомендует шеф',
-    'seasonal': '🍂 Сезонное'
-};
-
-// Инициализация
-async function initFirebase() {
+async function init() {
     try {
-        console.log("🚀 Инициализация Firebase...");
-        
-        // Проверяем, что Firebase загружен
-        if (typeof firebase === 'undefined') {
-            throw new Error('Firebase SDK не загружен');
-        }
-        
-        // Инициализируем Firebase
         firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
         
-        console.log("✅ Firebase инициализирован");
+        const cats = await db.collection(COLLECTIONS.CATEGORIES).orderBy('order').get();
+        categories = cats.docs.map(d => ({ id: d.id, ...d.data() }));
         
-        // Загружаем данные
-        await loadData();
+        const dishes = await db.collection(COLLECTIONS.DISHES).orderBy('createdAt', 'desc').get();
+        menuData = dishes.docs.map(d => ({ id: d.id, ...d.data() }));
         
-        // Запускаем синхронизацию
-        startRealtimeSync();
-        
-    } catch (error) {
-        console.error("❌ Ошибка инициализации Firebase:", error);
-        showError("Не удалось подключиться к базе данных. Пожалуйста, обновите страницу.");
-    }
-}
-
-// Загрузка данных
-async function loadData() {
-    try {
-        console.log("📥 Загрузка данных...");
-        
-        // Загружаем категории
-        const categoriesSnapshot = await db.collection(COLLECTIONS.CATEGORIES)
-            .orderBy('order', 'asc')
-            .get();
-        
-        categories = [];
-        categoriesSnapshot.forEach(doc => {
-            categories.push({ id: doc.id, ...doc.data() });
-        });
-        
-        console.log(`✅ Загружено ${categories.length} категорий`);
-        
-        // Загружаем блюда
-        const dishesSnapshot = await db.collection(COLLECTIONS.DISHES)
-            .orderBy('createdAt', 'desc')
-            .get();
-        
-        menuData = [];
-        dishesSnapshot.forEach(doc => {
-            menuData.push({ id: doc.id, ...doc.data() });
-        });
-        
-        console.log(`✅ Загружено ${menuData.length} блюд`);
-        
-        // Отображаем меню
+        renderCatButtons();
+        if (categories.length) {
+            const first = categories.find(c => menuData.some(d => d.categoryId === c.id));
+            if (first) currentCategory = first.id;
+        }
         renderMenu();
-        
-    } catch (error) {
-        console.error("❌ Ошибка загрузки данных:", error);
-        showError("Ошибка загрузки меню. Попробуйте обновить страницу.");
+        startSync();
+    } catch (e) {
+        showError();
     }
 }
 
-// Синхронизация в реальном времени
-function startRealtimeSync() {
-    console.log("🔄 Запуск синхронизации в реальном времени");
-    
-    // Отписываемся от старых слушателей
-    unsubscribeFunctions.forEach(unsubscribe => {
-        if (unsubscribe) unsubscribe();
-    });
-    unsubscribeFunctions = [];
-    
-    // Слушатель категорий
-    const unsubscribeCategories = db.collection(COLLECTIONS.CATEGORIES)
-        .orderBy('order', 'asc')
-        .onSnapshot((snapshot) => {
-            categories = [];
-            snapshot.forEach(doc => {
-                categories.push({ id: doc.id, ...doc.data() });
-            });
-            
+function startSync() {
+    unsubscribe.forEach(f => f());
+    unsubscribe = [
+        db.collection(COLLECTIONS.CATEGORIES).orderBy('order').onSnapshot(s => {
+            categories = s.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderCatButtons();
             renderMenu();
-        });
-    
-    unsubscribeFunctions.push(unsubscribeCategories);
-    
-    // Слушатель блюд
-    const unsubscribeDishes = db.collection(COLLECTIONS.DISHES)
-        .orderBy('createdAt', 'desc')
-        .onSnapshot((snapshot) => {
-            menuData = [];
-            snapshot.forEach(doc => {
-                menuData.push({ id: doc.id, ...doc.data() });
-            });
-            
+        }),
+        db.collection(COLLECTIONS.DISHES).orderBy('createdAt', 'desc').onSnapshot(s => {
+            menuData = s.docs.map(d => ({ id: d.id, ...d.data() }));
             renderMenu();
-            
-            // Уведомление о новых блюдах
-            snapshot.docChanges().forEach(change => {
-                if (change.type === 'added') {
-                    const dish = change.doc.data();
-                    showNotification(`🆕 Новое блюдо: ${dish.name}`);
-                }
-            });
-        });
-    
-    unsubscribeFunctions.push(unsubscribeDishes);
-    
-    console.log("✅ Синхронизация активна");
+        })
+    ];
 }
 
-// Отрисовка меню
+function renderCatButtons() {
+    const f = document.getElementById('categoryFilter');
+    const b = document.getElementById('categoryButtons');
+    if (!f || !b) return;
+    
+    const cats = categories.filter(c => menuData.some(d => d.categoryId === c.id));
+    if (!cats.length) { f.style.display = 'none'; return; }
+    
+    f.style.display = 'block';
+    b.innerHTML = cats.map(c => `
+        <button class="category-btn ${currentCategory === c.id ? 'active' : ''}" 
+                onclick="window.selCat('${c.id}')">
+            ${c.icon || '📋'} ${c.name}
+        </button>
+    `).join('');
+}
+
+window.selCat = (id) => {
+    currentCategory = id;
+    renderCatButtons();
+    renderMenu();
+    document.querySelector('.container').scrollIntoView({ behavior: 'smooth' });
+};
+
+window.showAll = () => {
+    currentCategory = null;
+    renderCatButtons();
+    renderMenu();
+};
+
 function renderMenu() {
-    const container = document.getElementById('menuContainer');
+    const c = document.getElementById('menuContainer');
+    if (!c) return;
     
-    if (!container) return;
-    
-    if (menuData.length === 0 && categories.length === 0) {
-        container.innerHTML = `
-            <div class="loading">
-                <div style="font-size: 60px; margin-bottom: 20px;">🍽️</div>
-                <div>Меню пока пусто</div>
-                <div style="font-size: 16px; color: #888; margin-top: 10px;">
-                    Администратор скоро добавит блюда
-                </div>
-            </div>
-        `;
+    if (!menuData.length) {
+        c.innerHTML = `<div class="loading"><div>🍽️</div><div style="margin-top:8px;">Меню пусто</div></div>`;
         return;
     }
     
-    let html = '';
-    
-    // Группируем блюда по категориям
-    categories.forEach(category => {
-        const categoryDishes = menuData.filter(dish => dish.categoryId === category.id);
-        
-        if (categoryDishes.length === 0) return;
-        
-        html += `
-            <div class="category">
-                <h2 class="category-title">${category.icon || '📁'} ${category.name}</h2>
-                <div class="menu-grid">
-        `;
-        
-        categoryDishes.forEach(dish => {
-            html += renderDishCard(dish);
+    if (!currentCategory || !menuData.some(d => d.categoryId === currentCategory)) {
+        let html = '';
+        categories.forEach(cat => {
+            const dishes = menuData.filter(d => d.categoryId === cat.id);
+            if (!dishes.length) return;
+            html += `<div class="category"><h2 class="category-title">${cat.icon || '📋'} ${cat.name}</h2>
+                <div class="menu-grid">${dishes.map(d => card(d)).join('')}</div></div>`;
         });
-        
-        html += `</div></div>`;
-    });
-    
-    // Блюда без категории
-    const uncategorizedDishes = menuData.filter(dish => 
-        !dish.categoryId || !categories.find(c => c.id === dish.categoryId)
-    );
-    
-    if (uncategorizedDishes.length > 0) {
-        html += `
+        const other = menuData.filter(d => !d.categoryId || !categories.some(c => c.id === d.categoryId));
+        if (other.length) {
+            html += `<div class="category"><h2 class="category-title">📌 Другое</h2>
+                <div class="menu-grid">${other.map(d => card(d)).join('')}</div></div>`;
+        }
+        c.innerHTML = html;
+    } else {
+        const cat = categories.find(c => c.id === currentCategory);
+        const dishes = menuData.filter(d => d.categoryId === currentCategory);
+        c.innerHTML = `
+            <button class="back-btn" onclick="window.showAll()">← Все</button>
             <div class="category">
-                <h2 class="category-title">📋 Другие блюда</h2>
-                <div class="menu-grid">
+                <h2 class="category-title">${cat?.icon || '📋'} ${cat?.name || ''}</h2>
+                <div class="menu-grid">${dishes.map(d => card(d)).join('')}</div>
+            </div>
         `;
-        
-        uncategorizedDishes.forEach(dish => {
-            html += renderDishCard(dish);
-        });
-        
-        html += `</div></div>`;
     }
     
-    container.innerHTML = html;
+    document.querySelectorAll('.order-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const dish = menuData.find(d => d.id === btn.dataset.id);
+            if (dish) alert(`✅ ${dish.name}\n${dish.price} сом`);
+        });
+    });
 }
 
-// Отрисовка карточки блюда
-function renderDishCard(dish) {
-    const isAvailable = dish.inStock !== false;
-    const cardClass = isAvailable ? '' : 'unavailable';
-    
+function card(d) {
+    const avail = d.inStock !== false;
     return `
-        <div class="menu-card ${cardClass}">
-            ${dish.imageUrl 
-                ? `<img src="${dish.imageUrl}" alt="${dish.name}" class="menu-image">`
-                : `<div class="menu-image-placeholder">🍽️</div>`
-            }
+        <div class="menu-card ${avail ? '' : 'unavailable'}">
+            ${d.imageUrl ? `<img src="${d.imageUrl}" class="menu-image" loading="lazy">` : 
+                `<div class="menu-image-placeholder">🍽️</div>`}
             <div class="menu-content">
-                <h3 class="menu-name">${dish.name}</h3>
-                
-                ${dish.description 
-                    ? `<p class="menu-description">${dish.description}</p>`
-                    : ''
-                }
-                
-                ${dish.tags && dish.tags.length > 0 
-                    ? `<div class="menu-tags">${renderTags(dish.tags)}</div>`
-                    : ''
-                }
-                
+                <h3 class="menu-name">${d.name}</h3>
+                ${d.tags?.length ? `<div class="menu-tags">${d.tags.map(t => 
+                    `<span class="tag tag-${t}">${TAGS[t] || t}</span>`).join('')}</div>` : ''}
                 <div class="menu-footer">
-                    <div>
-                        <div class="menu-price">${dish.price} сом</div>
-                        ${dish.weight 
-                            ? `<div class="menu-weight">${dish.weight}</div>`
-                            : ''
-                        }
-                    </div>
+                    <span class="menu-price">${d.price} <small>c</small></span>
+                    ${d.weight ? `<span class="menu-weight">${d.weight}</span>` : ''}
+                    <button class="order-btn" data-id="${d.id}" ${!avail ? 'disabled' : ''}>OK</button>
                 </div>
             </div>
         </div>
     `;
 }
 
-// Отрисовка тегов
-function renderTags(tags) {
-    return tags.map(tag => {
-        const label = TAG_LABELS[tag] || tag;
-        return `<span class="tag tag-${tag}">${label}</span>`;
-    }).join('');
+function showError() {
+    const c = document.getElementById('menuContainer');
+    if (c) c.innerHTML = `<div class="loading">⚠️ Ошибка<br><button onclick="location.reload()" 
+        style="margin-top:16px;padding:8px 16px;background:#667eea;border:none;border-radius:16px;color:white;font-size:14px;">Обновить</button></div>`;
 }
 
-// Заказ блюда
-function orderDish(dishId) {
-    const dish = menuData.find(d => d.id === dishId);
-    if (!dish) return;
-    
-    alert(`✅ ${dish.name} добавлен в заказ!\n\nЦена: ${dish.price} сом\n\nПозовите официанта для оформления заказа.`);
-}
-
-// Показать ошибку
-function showError(message) {
-    const container = document.getElementById('menuContainer');
-    if (!container) return;
-    
-    container.innerHTML = `
-        <div class="loading">
-            <div style="font-size: 60px; margin-bottom: 20px; color: #ff4757;">⚠️</div>
-            <div style="color: #ff4757;">${message}</div>
-            <button onclick="location.reload()" style="
-                margin-top: 20px;
-                padding: 12px 30px;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                color: white;
-                border: none;
-                border-radius: 25px;
-                font-size: 16px;
-                cursor: pointer;
-            ">
-                Обновить страницу
-            </button>
-        </div>
-    `;
-}
-
-// Показать уведомление
-function showNotification(message) {
-    const notification = document.createElement('div');
-    notification.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        padding: 15px 25px;
-        border-radius: 10px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        z-index: 1000;
-        animation: slideIn 0.3s ease;
-    `;
-    notification.textContent = message;
-    
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-        notification.remove();
-    }, 3000);
-}
-
-// Запуск при загрузке страницы
-document.addEventListener('DOMContentLoaded', initFirebase);
-
-console.log("✅ Скрипт меню загружен");
+document.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>
